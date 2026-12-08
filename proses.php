@@ -3,10 +3,36 @@ session_start();
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $name = trim($_POST['name'] ?? '');
+    $ic   = trim($_POST['ic'] ?? '');
+    $emel = trim($_POST['emel'] ?? '');
+
+    $errors = [];
 
     if ($name === '') {
-        $_SESSION['error'] = 'Error: Full Name is required.';
-        $_SESSION['old_name'] = $name;
+        $errors['name'] = 'Please enter your full name';
+    }
+
+    if ($ic === '') {
+        $errors['ic'] = 'Please enter your identity card number';
+    } elseif (!ctype_digit($ic)) {
+        $errors['ic'] = 'Identity card number must contain digits only';
+    } elseif (strlen($ic) !== 12) {
+        $errors['ic'] = 'Identity card number must be 12 digits';
+    }
+
+    if ($emel === '') {
+        $errors['emel'] = 'Please enter your email';
+    } elseif (!filter_var($emel, FILTER_VALIDATE_EMAIL)) {
+        $errors['emel'] = 'Your email is incomplete';
+    }
+
+    if (!empty($errors)) {
+        $_SESSION['errors'] = $errors;
+        $_SESSION['old'] = [
+            'name' => $name,
+            'ic'   => $ic,
+            'emel' => $emel
+        ];
         header('Location: index.php');
         exit;
     }

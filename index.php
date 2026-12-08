@@ -8,9 +8,9 @@ if (isset($_GET['clear'])) {
     exit;
 }
 
-$error = $_SESSION['error'] ?? '';
-$old_name = $_SESSION['old_name'] ?? '';
-unset($_SESSION['error'], $_SESSION['old_name']);
+$errors = $_SESSION['errors'] ?? [];
+$old = $_SESSION['old'] ?? [];
+unset($_SESSION['errors'], $_SESSION['old']);
 
 $session_name = $_SESSION['session_name'] ?? '';
 $cookie_name = $_COOKIE['cookie_name'] ?? '';
@@ -38,7 +38,7 @@ try {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Borang Permohonan</title>
+    <title>Application Form</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 </head>
 <body class="bg-light">
@@ -55,9 +55,10 @@ try {
                         <span class="badge bg-dark">MySQL</span>
                     </div>
 
-                    <h2 class="text-center mb-4">Borang Permohonan</h2>
+                    <h2 class="text-center mb-4">Application Form</h2>
 
                     <form action="proses.php" method="POST" novalidate>
+                        
                         <div class="mb-3">
                             <label for="name" class="form-label fw-bold">
                                 Full Name <span class="text-danger">*</span>
@@ -66,16 +67,60 @@ try {
                                 <span class="input-group-text">:</span>
                                 <input 
                                     type="text" 
-                                    class="form-control <?php echo !empty($error) ? 'is-invalid' : ''; ?>" 
+                                    class="form-control <?php echo !empty($errors['name']) ? 'is-invalid' : ''; ?>" 
                                     id="name" 
                                     name="name" 
                                     placeholder="Enter your full name"
-                                    value="<?php echo htmlspecialchars($old_name); ?>"
+                                    value="<?php echo htmlspecialchars($old['name'] ?? ''); ?>"
                                 >
                             </div>
-                            <?php if (!empty($error)): ?>
+                            <?php if (!empty($errors['name'])): ?>
                                 <div class="text-danger small mt-1">
-                                    <?php echo htmlspecialchars($error); ?>
+                                    <?php echo htmlspecialchars($errors['name']); ?>
+                                </div>
+                            <?php endif; ?>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="ic" class="form-label fw-bold">
+                                Identity Card Number <span class="text-danger">*</span>
+                            </label>
+                            <div class="input-group">
+                                <span class="input-group-text">:</span>
+                                <input 
+                                    type="text" 
+                                    class="form-control <?php echo !empty($errors['ic']) ? 'is-invalid' : ''; ?>" 
+                                    id="ic" 
+                                    name="ic" 
+                                    placeholder="Example: 030512025543"
+                                    value="<?php echo htmlspecialchars($old['ic'] ?? ''); ?>"
+                                >
+                            </div>
+                            <?php if (!empty($errors['ic'])): ?>
+                                <div class="text-danger small mt-1">
+                                    <?php echo htmlspecialchars($errors['ic']); ?>
+                                </div>
+                            <?php endif; ?>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="emel" class="form-label fw-bold">
+                                Email <span class="text-danger">*</span>
+                            </label>
+                            <div class="input-group">
+                                <span class="input-group-text">:</span>
+                                <input 
+                                    type="text" 
+                                    class="form-control <?php echo !empty($errors['emel']) ? 'is-invalid' : ''; ?>" 
+                                    id="emel" 
+                                    name="emel" 
+                                    placeholder="Example: name@gmail.com"
+                                    value="<?php echo htmlspecialchars($old['emel'] ?? ''); ?>"
+                                >
+                            </div>
+                            <?php if (!empty($errors['emel'])): ?>
+                                <div class="text-danger small mt-1">
+                                    <?php echo htmlspecialchars($errors['emel']); ?>
                                 </div>
                             <?php endif; ?>
                         </div>
@@ -86,7 +131,6 @@ try {
 
                     <hr class="my-4">
 
-                    <!-- 1. Session -->
                     <div class="mb-3">
                         <h6 class="text-primary fw-bold">Session <small class="text-muted fw-normal">(Lost when browser closes)</small></h6>
                         <?php if (!empty($session_name)): ?>
@@ -96,7 +140,6 @@ try {
                         <?php endif; ?>
                     </div>
 
-                    <!-- 2. Cookies -->
                     <div class="mb-3">
                         <h6 class="text-success fw-bold">Cookies <small class="text-muted fw-normal">(Lost after 60 seconds)</small></h6>
                         <?php if (!empty($cookie_name)): ?>
@@ -106,7 +149,6 @@ try {
                         <?php endif; ?>
                     </div>
 
-                    <!-- 3. MySQL -->
                     <div>
                         <h6 class="text-dark fw-bold">MySQL <small class="text-muted fw-normal">(Permanent data)</small></h6>
                         <?php if (!$mysql_connected): ?>
