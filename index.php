@@ -2,8 +2,8 @@
 session_start();
 
 if (isset($_GET['clear'])) {
-    unset($_SESSION['session_name']);
-    setcookie('cookie_name', '', time() - 3600, '/');
+    unset($_SESSION['session_data']);
+    setcookie('cookie_data', '', time() - 3600, '/');
     header('Location: index.php');
     exit;
 }
@@ -12,8 +12,9 @@ $errors = $_SESSION['errors'] ?? [];
 $old = $_SESSION['old'] ?? [];
 unset($_SESSION['errors'], $_SESSION['old']);
 
-$session_name = $_SESSION['session_name'] ?? '';
-$cookie_name = $_COOKIE['cookie_name'] ?? '';
+$session_data = $_SESSION['session_data'] ?? null;
+$cookie_data = isset($_COOKIE['cookie_data']) ? json_decode($_COOKIE['cookie_data'], true) : null;
+
 $mysql_rows = [];
 $mysql_connected = false;
 
@@ -133,8 +134,12 @@ try {
 
                     <div class="mb-3">
                         <h6 class="text-primary fw-bold">Session <small class="text-muted fw-normal">(Lost when browser closes)</small></h6>
-                        <?php if (!empty($session_name)): ?>
-                            <div class="alert alert-primary py-2 mb-0"><?php echo htmlspecialchars($session_name); ?></div>
+                        <?php if (!empty($session_data)): ?>
+                            <div class="alert alert-primary py-2 mb-0">
+                                <strong>Name:</strong> <?php echo htmlspecialchars($session_data['name']); ?> | 
+                                <strong>IC:</strong> <?php echo htmlspecialchars($session_data['ic']); ?> | 
+                                <strong>Email:</strong> <?php echo htmlspecialchars($session_data['emel']); ?>
+                            </div>
                         <?php else: ?>
                             <div class="alert alert-secondary py-2 mb-0">No Session data.</div>
                         <?php endif; ?>
@@ -142,8 +147,12 @@ try {
 
                     <div class="mb-3">
                         <h6 class="text-success fw-bold">Cookies <small class="text-muted fw-normal">(Lost after 60 seconds)</small></h6>
-                        <?php if (!empty($cookie_name)): ?>
-                            <div class="alert alert-success py-2 mb-0"><?php echo htmlspecialchars($cookie_name); ?></div>
+                        <?php if (!empty($cookie_data)): ?>
+                            <div class="alert alert-success py-2 mb-0">
+                                <strong>Name:</strong> <?php echo htmlspecialchars($cookie_data['name']); ?> | 
+                                <strong>IC:</strong> <?php echo htmlspecialchars($cookie_data['ic']); ?> | 
+                                <strong>Email:</strong> <?php echo htmlspecialchars($cookie_data['emel']); ?>
+                            </div>
                         <?php else: ?>
                             <div class="alert alert-secondary py-2 mb-0">No Cookie data (or expired).</div>
                         <?php endif; ?>
@@ -158,7 +167,9 @@ try {
                                 <thead class="table-dark">
                                     <tr>
                                         <th>ID</th>
-                                        <th>Name</th>
+                                        <th>Full Name</th>
+                                        <th>IC Number</th>
+                                        <th>Email</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -166,6 +177,8 @@ try {
                                         <tr>
                                             <td><?php echo htmlspecialchars($row['id']); ?></td>
                                             <td><?php echo htmlspecialchars($row['name']); ?></td>
+                                            <td><?php echo htmlspecialchars($row['ic'] ?? '-'); ?></td>
+                                            <td><?php echo htmlspecialchars($row['emel'] ?? '-'); ?></td>
                                         </tr>
                                     <?php endforeach; ?>
                                 </tbody>
