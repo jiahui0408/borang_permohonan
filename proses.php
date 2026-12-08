@@ -37,15 +37,24 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         exit;
     }
 
-    $_SESSION['session_name'] = $name;
+    $_SESSION['session_data'] = [
+        'name' => $name,
+        'ic'   => $ic,
+        'emel' => $emel
+    ];
 
-    setcookie('cookie_name', $name, time() + 60, '/');
+    $cookie_value = json_encode([
+        'name' => $name,
+        'ic'   => $ic,
+        'emel' => $emel
+    ]);
+    setcookie('cookie_data', $cookie_value, time() + 60, '/');
 
     try {
         $conn = mysqli_connect('localhost', 'root', '', 'db_permohonan');
         if ($conn) {
-            $stmt = mysqli_prepare($conn, "INSERT INTO permohonan (name) VALUES (?)");
-            mysqli_stmt_bind_param($stmt, "s", $name);
+            $stmt = mysqli_prepare($conn, "INSERT INTO permohonan (name, ic, emel) VALUES (?, ?, ?)");
+            mysqli_stmt_bind_param($stmt, "sss", $name, $ic, $emel);
             mysqli_stmt_execute($stmt);
             mysqli_close($conn);
         }
