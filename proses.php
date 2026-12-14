@@ -1,82 +1,76 @@
 <?php
 session_start();
-require_once __DIR__ . '/functions.php';
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     header('Location: index.php');
     exit;
 }
 
-$name = trim($_POST['name'] ?? '');
-$ic   = trim($_POST['ic'] ?? '');
-$emel = trim($_POST['emel'] ?? '');
+$conn = new mysqli('localhost', 'root', '', 'db_permohonan');
+if ($conn->connect_error) {
+    die('Sambungan database gagal: ' . $conn->connect_error);
+}
+$conn->set_charset('utf8mb4');
+
+$source = $_POST['source'] ?? 'session';
+if (!in_array($source, ['session', 'cookies', 'mysql'], true)) {
+    $source = 'session';
+}
+
+$data = [
+    'name' => trim($_POST['name'] ?? ''),
+    'ic'   => trim($_POST['ic'] ?? ''),
+    'emel' => trim($_POST['emel'] ?? '')
+];
 
 $errors = [];
 
-if ($name === '') {
+if ($data['name'] === '') {
     $errors['name'] = 'Please enter your full name';
 }
 
-if ($ic === '') {
+if ($data['ic'] === '') {
     $errors['ic'] = 'Please enter your identity card number';
-} elseif (!ctype_digit($ic)) {
+} elseif (!ctype_digit($data['ic'])) {
     $errors['ic'] = 'Identity card number must contain digits only';
-} elseif (strlen($ic) !== 12) {
+} elseif (strlen($data['ic']) !== 12) {
     $errors['ic'] = 'Identity card number must be 12 digits';
 }
 
-if ($emel === '') {
+if ($data['emel'] === '') {
     $errors['emel'] = 'Please enter your email';
-} elseif (!filter_var($emel, FILTER_VALIDATE_EMAIL)) {
+} elseif (!filter_var($data['emel'], FILTER_VALIDATE_EMAIL)) {
     $errors['emel'] = 'Your email is incomplete';
 }
 
 if (!empty($errors)) {
     $_SESSION['errors'] = $errors;
-    $_SESSION['old'] = [
-        'name' => $name,
-        'ic'   => $ic,
-        'emel' => $emel
-    ];
-    header('Location: index.php');
+    $_SESSION['old'] = $data;
+    $conn->close();
+    header('Location: index.php?source=' . urlencode($source));
     exit;
 }
 
-$_SESSION['session_data'] = [
-    'name' => $name,
-    'ic'   => $ic,
-    'emel' => $emel
-];
+$_SESSION['session_data'] = $data;
+setcookie('cookie_data', json_encode($data), time() + 60, '/');
 
-$cookie_value = json_encode([
-    'name' => $name,
-    'ic'   => $ic,
-    'emel' => $emel
-]);
-setcookie('cookie_data', $cookie_value, time() + 60, '/');
+$result = $conn->query("SELECT id FROM permohonan ORDER BY id DESC LIMIT 1");
+if ($result && $result->num_rows > 0) {
+    $row = $result->fetch_assoc();
+    $id = (int)$row['id'];
 
-try {
-    $conn = get_db_connection();
-    $current_id = $_SESSION['current_id'] ?? null;
-
-    if (!empty($current_id)) {
-        $stmt = $conn->prepare("UPDATE permohonan SET name = ?, ic = ?, emel = ? WHERE id = ?");
-        $stmt->bind_param("sssi", $name, $ic, $emel, $current_id);
-        $stmt->execute();
-        $stmt->close();
-    } else {
-        $stmt = $conn->prepare("INSERT INTO permohonan (name, ic, emel) VALUES (?, ?, ?)");
-        $stmt->bind_param("sss", $name, $ic, $emel);
-        $stmt->execute();
-        $_SESSION['current_id'] = (int)$conn->insert_id;
-        $stmt->close();
-    }
-
-    $conn->close();
-} catch (Throwable $e) {
-    error_log('proses.php DB error: ' . $e->getMessage());
-    $_SESSION['db_error'] = 'Database operation failed.';
+    $stmt = $conn->prepare("UPDATE permohonan SET name = ?, ic = ?, emel = ? WHERE id = ?");
+    $stmt->bind_param("sssi", $data['name'], $data['ic'], $data['emel'], $id);
+    $stmt->execute();
+    $stmt->close();
+} else {
+    $stmt = $conn->prepare("INSERT INTO permohonan (name, ic, emel) VALUES (?, ?, ?)");
+    $stmt->bind_param("sss", $data['name'], $data['ic'], $data['emel']);
+    $stmt->execute();
+    $stmt->close();
 }
 
-header('Location: index.php');
+$conn->close();
+
+header('Location: index.php?source=' . urlencode($source));
 exit;
