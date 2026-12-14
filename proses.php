@@ -53,9 +53,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     try {
         $conn = mysqli_connect('localhost', 'root', '', 'db_permohonan');
         if ($conn) {
-            $stmt = mysqli_prepare($conn, "INSERT INTO permohonan (name, ic, emel) VALUES (?, ?, ?)");
-            mysqli_stmt_bind_param($stmt, "sss", $name, $ic, $emel);
-            mysqli_stmt_execute($stmt);
+            $current_id = $_SESSION['current_id'] ?? null;
+
+            if (!empty($current_id)) {
+                $stmt = mysqli_prepare($conn, "UPDATE permohonan SET name = ?, ic = ?, emel = ? WHERE id = ?");
+                mysqli_stmt_bind_param($stmt, "sssi", $name, $ic, $emel, $current_id);
+                mysqli_stmt_execute($stmt);
+                mysqli_stmt_close($stmt);
+            } else {
+                $stmt = mysqli_prepare($conn, "INSERT INTO permohonan (name, ic, emel) VALUES (?, ?, ?)");
+                mysqli_stmt_bind_param($stmt, "sss", $name, $ic, $emel);
+                mysqli_stmt_execute($stmt);
+                $_SESSION['current_id'] = mysqli_insert_id($conn);
+                mysqli_stmt_close($stmt);
+            }
+
             mysqli_close($conn);
         }
     } catch (Throwable $e) {
