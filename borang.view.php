@@ -8,93 +8,102 @@
 </head>
 <body class="bg-light">
 
-<div class="container mt-5">
+<div class="container mt-5 mb-5">
     <div class="row justify-content-center">
-        <div class="col-md-8">
-            <div class="card shadow-sm">
-                <div class="card-body p-4">
+        <div class="col-md-7">
+            <div class="card shadow p-4">
 
-                    <div class="d-flex justify-content-end gap-2 mb-3">
-                        <a href="index.php?source=session" class="btn btn-sm <?= $source === 'session' ? 'btn-primary' : 'btn-outline-primary' ?>">Session</a>
-                        <a href="index.php?source=cookies" class="btn btn-sm <?= $source === 'cookies' ? 'btn-success' : 'btn-outline-success' ?>">Cookies</a>
-                        <a href="index.php?source=mysql" class="btn btn-sm <?= $source === 'mysql' ? 'btn-dark' : 'btn-outline-dark' ?>">MySQL</a>
+                <div class="d-flex justify-content-end gap-2 mb-3">
+                    <button type="submit" form="borang" name="papar" value="session" formnovalidate class="btn btn-primary">
+                        Session
+                    </button>
+                    <button type="submit" form="borang" name="papar" value="cookies" formnovalidate class="btn btn-success">
+                        Cookies
+                    </button>
+                    <button type="submit" form="borang" name="papar" value="mysql" formnovalidate class="btn btn-dark">
+                        MySQL
+                    </button>
+                </div>
+
+                <h2 class="text-center mb-4">Application Form</h2>
+
+                <?php if ($message !== ''): ?>
+                    <div class="alert alert-info">
+                        <?php echo htmlspecialchars($message, ENT_QUOTES, 'UTF-8'); ?>
+                    </div>
+                <?php endif; ?>
+
+                <form id="borang" action="proses.php" method="POST" novalidate>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">
+                            Full Name <span class="text-danger">*</span>
+                        </label>
+                        <div class="input-group">
+                            <span class="input-group-text">:</span>
+                            <input
+                                type="text"
+                                name="name"
+                                class="form-control <?php echo isset($errors['name']) ? 'is-invalid' : ''; ?>"
+                                placeholder="Enter your full name"
+                                value="<?php echo htmlspecialchars($name, ENT_QUOTES, 'UTF-8'); ?>"
+                            >
+                        </div>
+                        <?php if (isset($errors['name'])): ?>
+                            <div class="text-danger small mt-1">
+                                <?php echo htmlspecialchars($errors['name'], ENT_QUOTES, 'UTF-8'); ?>
+                            </div>
+                        <?php endif; ?>
                     </div>
 
-                    <h2 class="text-center mb-4">Application Form</h2>
-
-                    <form action="proses.php" method="POST" novalidate>
-                        <input type="hidden" name="source" value="<?= e($source) ?>">
-
-                        <div class="mb-3">
-                            <label for="name" class="form-label fw-bold">
-                                Full Name <span class="text-danger">*</span>
-                            </label>
-                            <div class="input-group">
-                                <span class="input-group-text">:</span>
-                                <input
-                                    type="text"
-                                    class="form-control <?= !empty($errors['name']) ? 'is-invalid' : '' ?>"
-                                    id="name"
-                                    name="name"
-                                    placeholder="Enter your full name"
-                                    value="<?= e($data['name']) ?>"
-                                >
-                            </div>
-                            <?php if (!empty($errors['name'])): ?>
-                                <div class="text-danger small mt-1">
-                                    <?= e($errors['name']) ?>
-                                </div>
-                            <?php endif; ?>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">
+                            Identity Card Number <span class="text-danger">*</span>
+                        </label>
+                        <div class="input-group">
+                            <span class="input-group-text">:</span>
+                            <input
+                                type="text"
+                                name="ic"
+                                class="form-control <?php echo isset($errors['ic']) ? 'is-invalid' : ''; ?>"
+                                placeholder="Example: 030512025543"
+                                value="<?php echo htmlspecialchars($ic, ENT_QUOTES, 'UTF-8'); ?>"
+                            >
                         </div>
-
-                        <div class="mb-3">
-                            <label for="ic" class="form-label fw-bold">
-                                Identity Card Number <span class="text-danger">*</span>
-                            </label>
-                            <div class="input-group">
-                                <span class="input-group-text">:</span>
-                                <input
-                                    type="text"
-                                    class="form-control <?= !empty($errors['ic']) ? 'is-invalid' : '' ?>"
-                                    id="ic"
-                                    name="ic"
-                                    placeholder="Example: 030512025543"
-                                    value="<?= e($data['ic']) ?>"
-                                >
+                        <?php if (isset($errors['ic'])): ?>
+                            <div class="text-danger small mt-1">
+                                <?php echo htmlspecialchars($errors['ic'], ENT_QUOTES, 'UTF-8'); ?>
                             </div>
-                            <?php if (!empty($errors['ic'])): ?>
-                                <div class="text-danger small mt-1">
-                                    <?= e($errors['ic']) ?>
-                                </div>
-                            <?php endif; ?>
-                        </div>
+                        <?php endif; ?>
+                    </div>
 
-                        <div class="mb-3">
-                            <label for="emel" class="form-label fw-bold">
-                                Email <span class="text-danger">*</span>
-                            </label>
-                            <div class="input-group">
-                                <span class="input-group-text">:</span>
-                                <input
-                                    type="text"
-                                    class="form-control <?= !empty($errors['emel']) ? 'is-invalid' : '' ?>"
-                                    id="emel"
-                                    name="emel"
-                                    placeholder="Example: name@gmail.com"
-                                    value="<?= e($data['emel']) ?>"
-                                >
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">
+                            Email <span class="text-danger">*</span>
+                        </label>
+                        <div class="input-group">
+                            <span class="input-group-text">:</span>
+                            <input
+                                type="text"
+                                name="emel"
+                                class="form-control <?php echo isset($errors['emel']) ? 'is-invalid' : ''; ?>"
+                                placeholder="Example: name@gmail.com"
+                                value="<?php echo htmlspecialchars($emel, ENT_QUOTES, 'UTF-8'); ?>"
+                            >
+                        </div>
+                        <?php if (isset($errors['emel'])): ?>
+                            <div class="text-danger small mt-1">
+                                <?php echo htmlspecialchars($errors['emel'], ENT_QUOTES, 'UTF-8'); ?>
                             </div>
-                            <?php if (!empty($errors['emel'])): ?>
-                                <div class="text-danger small mt-1">
-                                    <?= e($errors['emel']) ?>
-                                </div>
-                            <?php endif; ?>
-                        </div>
+                        <?php endif; ?>
+                    </div>
 
-                        <button type="submit" class="btn btn-primary">Submit</button>
-                    </form>
+                    <button type="submit" name="submit" class="btn btn-primary w-100">
+                        Submit
+                    </button>
 
-                </div>
+                </form>
+
             </div>
         </div>
     </div>
