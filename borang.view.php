@@ -91,7 +91,6 @@
                         </div>
 
                         <button type="submit" class="btn btn-primary">Submit</button>
-                        <a href="index.php?clear=1" class="btn btn-outline-danger">Clear Session & Cookie</a>
                     </form>
 
                     <hr class="my-4">
