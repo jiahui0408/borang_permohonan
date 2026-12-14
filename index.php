@@ -1,13 +1,6 @@
 <?php
 session_start();
 
-if (isset($_GET['clear'])) {
-    unset($_SESSION['session_data']);
-    setcookie('cookie_data', '', time() - 3600, '/');
-    header('Location: index.php');
-    exit;
-}
-
 $errors = $_SESSION['errors'] ?? [];
 $old = $_SESSION['old'] ?? [];
 unset($_SESSION['errors'], $_SESSION['old']);
